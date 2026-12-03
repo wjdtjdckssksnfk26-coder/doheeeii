@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#9ad8ff">
+<title>착이 잡기</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: linear-gradient(#9ad8ff 0%, #bde8ff 28%, #7cc46a 28%, #5ea84f 100%);
+    color: #3a2a1a;
+    display: flex; flex-direction: column; align-items: center;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+  }
+  h1 { margin: 14px 0 8px; font-size: 26px; color: #fff; text-shadow: 0 2px 0 #3d7bb3; letter-spacing: 1px; }
+
+  .hud { display: flex; gap: 10px; width: 100%; max-width: 420px; }
+  .stat {
+    flex: 1; background: #fff8e8; border: 3px solid #6b4423; border-radius: 14px;
+    padding: 6px 10px; text-align: center; box-shadow: 0 3px 0 #6b4423;
+  }
+  .stat .label { font-size: 12px; font-weight: 700; color: #8a6a4a; }
+  .stat .value { font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat.time.low .value { color: #e0382e; animation: pulse .5s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.12); } }
+
+  .timebar { width: 100%; max-width: 420px; height: 8px; background: rgba(0,0,0,.2); border-radius: 4px; margin: 10px 0 4px; overflow: hidden; }
+  .timebar div { height: 100%; width: 100%; background: #ffd23f; transition: width .1s linear; }
+
+  .board {
+    width: 100%; max-width: 420px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%;
+    padding: 6% 4%; margin-top: 8px;
+  }
+  .hole {
+    position: relative; aspect-ratio: 1 / 1;
+    border-radius: 50%; overflow: hidden;
+    touch-action: none;
+  }
+  /* 구멍 아래쪽 어두운 타원 */
+  .hole::before {
+    content: ""; position: absolute; left: 6%; right: 6%; bottom: 4%; height: 38%;
+    background: radial-gradient(ellipse at center, #2a1708 0%, #4a2c14 70%, #6b4423 100%);
+    border-radius: 50%; z-index: 0;
+  }
+  .mole {
+    position: absolute; left: 14%; width: 72%; height: 70%;
+    bottom: -78%;
+    transition: bottom .12s ease-out;
+    z-index: 1; pointer-events: none;
+  }
+  .hole.up .mole { bottom: 12%; }
+  .hole.hit .mole { transition: bottom .18s ease-in; bottom: -78%; }
+  /* 흙 앞부분: 두더지 아래를 가려줌 */
+  .hole::after {
+    content: ""; position: absolute; left: 2%; right: 2%; bottom: 0; height: 22%;
+    background: #5ea84f; border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    z-index: 2;
+  }
+  /* 착이 (CHAKI) */
+  .mole svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .mole .face-hit { display: none; }
+  .hole.hit .face-normal { display: none; }
+  .hole.hit .face-hit { display: inline; }
+  .hole.up .arms { animation: cheer .35s ease-in-out infinite alternate; }
+  @keyframes cheer { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+  .pop {
+    position: absolute; left: 50%; top: 20%; transform: translateX(-50%);
+    font-weight: 900; font-size: 22px; color: #ffd23f;
+    text-shadow: 0 2px 0 #6b4423; z-index: 3; pointer-events: none;
+    animation: rise .6s ease-out forwards;
+  }
+  @keyframes rise { to { top: -10%; opacity: 0; } }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(30, 20, 10, .55);
+    display: flex; align-items: center; justify-content: center; z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    background: #fff8e8; border: 4px solid #6b4423; border-radius: 20px;
+    padding: 24px 28px; text-align: center; width: min(86vw, 340px);
+    box-shadow: 0 6px 0 #6b4423;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 26px; }
+  .card p { word-break: keep-all; margin: 6px 0; font-size: 16px; color: #6b4a2a; }
+  .card .big { font-size: 48px; font-weight: 900; color: #3a2a1a; margin: 4px 0; }
+  .coupon {
+    position: relative; margin: 14px 0 4px; padding: 16px 14px 12px;
+    background: #e3f4ec; border: 3px dashed #2e6b5a; border-radius: 14px;
+    animation: couponIn .5s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  /* 티켓 양옆 홈 */
+  .coupon::before, .coupon::after {
+    content: ""; position: absolute; top: 50%; width: 20px; height: 20px;
+    background: #fff8e8; border: 3px solid #2e6b5a; border-radius: 50%;
+    transform: translateY(-50%);
+  }
+  .coupon::before { left: -14px; clip-path: inset(0 0 0 50%); }
+  .coupon::after { right: -14px; clip-path: inset(0 50% 0 0); }
+  .coupon-title { font-size: 19px; font-weight: 900; color: #2e6b5a; margin-bottom: 6px; }
+  .coupon p { word-break: keep-all; margin: 4px 0; font-size: 14px; color: #2f4a40; }
+  .coupon-note { margin-top: 8px; font-size: 12px; color: #6b8a7e; }
+  @keyframes couponIn { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
+  .btn {
+    margin-top: 14px; font: inherit; font-size: 20px; font-weight: 800;
+    background: #ffd23f; color: #3a2a1a; border: 3px solid #6b4423; border-radius: 14px;
+    padding: 12px 32px; box-shadow: 0 4px 0 #6b4423; cursor: pointer;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #6b4423; }
+</style>
+</head>
+<body>
+  <h1>🔨 착이 잡기</h1>
+
+  <div class="hud">
+    <div class="stat"><div class="label">점수</div><div class="value" id="score">0</div></div>
+    <div class="stat time" id="timeBox"><div class="label">남은 시간</div><div class="value" id="time">30</div></div>
+  </div>
+  <div class="timebar"><div id="bar"></div></div>
+
+  <div class="board" id="board"></div>
+
+  <div class="overlay" id="overlay">
+    <div class="card" id="card">
+      <h2>착이 잡기</h2>
+      <p>30초 동안 튀어나오는 착이를<br>최대한 많이 터치하세요!</p>
+      <p id="bestLine"></p>
+      <button class="btn" id="startBtn">시작</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const GAME_TIME = 30;
+  const COUPON_SCORE = 20; // 쿠폰 지급 기준 점수
+  const board = document.getElementById('board');
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const timeBox = document.getElementById('timeBox');
+  const bar = document.getElementById('bar');
+  const overlay = document.getElementById('overlay');
+  const card = document.getElementById('card');
+
+  let best = 0;
+  try { best = parseInt(localStorage.getItem('moleBest') || '0', 10) || 0; } catch (e) {}
+  const showBest = () => {
+    const el = document.getElementById('bestLine');
+    if (el) el.textContent = best > 0 ? `최고 기록: ${best}점` : '';
+  };
+  showBest();
+
+  // 착이: 둥근 그릇 모양 몸 + 번쩍 든 양손(제거 탭) + 배 가운데 점선 중앙선
+  const CHAKI_SVG = `
+  <svg viewBox="30 70 380 335" xmlns="http://www.w3.org/2000/svg">
+    <!-- 발 -->
+    <ellipse cx="182" cy="384" rx="25" ry="14" fill="#bfe3d3" stroke="#2e6b5a" stroke-width="8"/>
+    <ellipse cx="262" cy="384" rx="25" ry="14" fill="#bfe3d3" stroke="#2e6b5a" stroke-width="8"/>
+    <!-- 양팔 + 손 (제거 탭) -->
+    <g class="arms">
+      <path d="M102 168 Q74 142 74 114" fill="none" stroke="#2e6b5a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M340 168 Q368 142 368 114" fill="none" stroke="#2e6b5a" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="66" cy="102" rx="24" ry="18" transform="rotate(-20 66 102)" fill="#f5f3ee" stroke="#2e6b5a" stroke-width="8"/>
+      <ellipse cx="374" cy="102" rx="24" ry="18" transform="rotate(20 374 102)" fill="#f5f3ee" stroke="#2e6b5a" stroke-width="8"/>
+    </g>
+    <!-- 둥근 그릇 모양 몸 -->
+    <path d="M92 157 Q220 200 350 157 C352 262 330 374 221 378 C112 374 88 262 92 157 Z"
+          fill="#bfe3d3" stroke="#2e6b5a" stroke-width="9" stroke-linejoin="round"/>
+    <!-- 광택 -->
+    <path d="M124 203 Q136 222 160 235" fill="none" stroke="#f4fbf8" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="136" cy="186" r="6" fill="#f4fbf8"/>
+    <!-- 볼 -->
+    <ellipse cx="140" cy="297" rx="22" ry="13" fill="#eab3a8"/>
+    <ellipse cx="302" cy="297" rx="22" ry="13" fill="#eab3a8"/>
+    <!-- 배 가운데 점선 중앙선 -->
+    <line x1="221" y1="331" x2="221" y2="337" stroke="#2e6b5a" stroke-width="6" stroke-linecap="round"/>
+    <line x1="221" y1="348" x2="221" y2="354" stroke="#2e6b5a" stroke-width="6" stroke-linecap="round"/>
+    <!-- 평소 얼굴 -->
+    <g class="face-normal">
+      <ellipse cx="177" cy="258" rx="20" ry="23" fill="#1e2a26"/>
+      <ellipse cx="265" cy="258" rx="20" ry="23" fill="#1e2a26"/>
+      <circle cx="185" cy="248" r="7" fill="#fff"/>
+      <circle cx="273" cy="248" r="7" fill="#fff"/>
+      <circle cx="168" cy="268" r="3.5" fill="#fff"/>
+      <circle cx="256" cy="268" r="3.5" fill="#fff"/>
+      <path d="M198 290 L244 290 Q241 307 221 307 Q201 307 198 290 Z" fill="#1e2a26"/>
+      <ellipse cx="221" cy="303" rx="7" ry="3.5" fill="#e59a9a"/>
+    </g>
+    <!-- 잡혔을 때 얼굴 -->
+    <g class="face-hit" stroke="#1e2a26" stroke-width="8" stroke-linecap="round" fill="none">
+      <path d="M163 244 L191 272 M191 244 L163 272"/>
+      <path d="M251 244 L279 272 M279 244 L251 272"/>
+      <ellipse cx="221" cy="298" rx="10" ry="9" fill="#1e2a26" stroke="none"/>
+    </g>
+  </svg>`;
+
+  // 구멍 9개 생성
+  const holes = [];
+  for (let i = 0; i < 9; i++) {
+    const h = document.createElement('div');
+    h.className = 'hole';
+    h.innerHTML = '<div class="mole">' + CHAKI_SVG + '</div>';
+    h.addEventListener('pointerdown', (e) => { e.preventDefault(); whack(i); });
+    board.appendChild(h);
+    holes.push({ el: h, up: false, timer: null });
+  }
+
+  let score = 0, running = false, endTime = 0, spawnTimer = null, tickTimer = null;
+
+  // 짧은 효과음 (Web Audio)
+  let actx = null;
+  function beep(freq, dur) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function whack(i) {
+    const h = holes[i];
+    if (!running || !h.up) return;
+    h.up = false;
+    clearTimeout(h.timer);
+    h.el.classList.remove('up');
+    h.el.classList.add('hit');
+    score++;
+    scoreEl.textContent = score;
+    const pop = document.createElement('div');
+    pop.className = 'pop'; pop.textContent = '착! +1';
+    h.el.appendChild(pop);
+    setTimeout(() => pop.remove(), 600);
+    beep(880, 0.08);
+    if (navigator.vibrate) navigator.vibrate(25);
+    setTimeout(() => h.el.classList.remove('hit'), 250);
+  }
+
+  function hide(h) {
+    h.up = false;
+    h.el.classList.remove('up');
+  }
+
+  function spawn() {
+    if (!running) return;
+    const elapsed = GAME_TIME - (endTime - Date.now()) / 1000;
+    const progress = Math.min(elapsed / GAME_TIME, 1); // 0 → 1, 갈수록 빨라짐
+    const stay = 1100 - progress * 550;     // 두더지가 떠 있는 시간
+    const gap  = 750 - progress * 400;      // 다음 등장까지 간격
+
+    const free = holes.filter(h => !h.up && !h.el.classList.contains('hit'));
+    const count = progress > 0.6 && Math.random() < 0.35 ? 2 : 1;
+    for (let k = 0; k < count && free.length; k++) {
+      const idx = Math.floor(Math.random() * free.length);
+      const h = free.splice(idx, 1)[0];
+      h.up = true;
+      h.el.classList.add('up');
+      h.timer = setTimeout(() => hide(h), stay * (0.8 + Math.random() * 0.4));
+    }
+    spawnTimer = setTimeout(spawn, gap * (0.7 + Math.random() * 0.6));
+  }
+
+  function tick() {
+    const left = Math.max(0, (endTime - Date.now()) / 1000);
+    timeEl.textContent = Math.ceil(left);
+    bar.style.width = (left / GAME_TIME * 100) + '%';
+    timeBox.classList.toggle('low', left <= 5 && left > 0);
+    if (left <= 0) end();
+  }
+
+  function start() {
+    score = 0;
+    scoreEl.textContent = 0;
+    holes.forEach(h => { clearTimeout(h.timer); h.el.classList.remove('up', 'hit'); h.up = false; });
+    overlay.classList.add('hidden');
+    running = true;
+    endTime = Date.now() + GAME_TIME * 1000;
+    tick();
+    tickTimer = setInterval(tick, 100);
+    beep(520, 0.12);
+    spawnTimer = setTimeout(spawn, 400);
+  }
+
+  function end() {
+    running = false;
+    clearInterval(tickTimer);
+    clearTimeout(spawnTimer);
+    holes.forEach(h => { clearTimeout(h.timer); hide(h); });
+    timeBox.classList.remove('low');
+    timeEl.textContent = 0;
+    bar.style.width = '0%';
+
+    const newBest = score > best;
+    if (newBest) {
+      best = score;
+      try { localStorage.setItem('moleBest', String(best)); } catch (e) {}
+    }
+    if (score >= COUPON_SCORE) {
+      // 미션 성공: 쿠폰 화면
+      [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.15), i * 120));
+      if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+      card.innerHTML = `
+        <h2>🎉 미션 성공!</h2>
+        <p>${score}점! ${COUPON_SCORE}점 달성을 축하합니다!</p>
+        <div class="coupon">
+          <div class="coupon-title">🏆 자유 시간 5분 추가 쿠폰</div>
+          <p>열심히 참여한 당신에게 주어지는 특별한 보상!</p>
+          <p>쿠폰을 사용해 자유 시간 5분을 즐겨보세요.</p>
+          <div class="coupon-note">※ 본 쿠폰은 수업용 가상 쿠폰입니다.</div>
+        </div>
+        <button class="btn" id="startBtn">다시 하기 🔄</button>`;
+      document.getElementById('startBtn').addEventListener('click', start);
+      overlay.classList.remove('hidden');
+      return;
+    }
+
+    beep(330, 0.3);
+    card.innerHTML = `
+      <h2>${newBest && score > 0 ? '🎉 신기록!' : '시간 종료!'}</h2>
+      <p>최종 점수</p>
+      <div class="big">${score}</div>
+      <p>최고 기록: ${best}점</p>
+      <p>${COUPON_SCORE}점 이상이면 쿠폰을 받을 수 있어요!</p>
+      <button class="btn" id="startBtn">다시 하기 🔄</button>`;
+    document.getElementById('startBtn').addEventListener('click', start);
+    overlay.classList.remove('hidden');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', start);
+  // 더블탭 확대 방지 (iOS)
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+})();
+</script>
+</body>
+</html>
