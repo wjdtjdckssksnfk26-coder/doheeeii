@@ -158,6 +158,20 @@
   .coupon-title { font-size: 19px; font-weight: 900; color: #2e6b5a; margin-bottom: 6px; }
   .coupon p { word-break: keep-all; margin: 4px 0; font-size: 14px; color: #2f4a40; }
   .coupon-note { margin-top: 8px; font-size: 12px; color: #6b8a7e; }
+  .next-line { font-size: 14px !important; color: #8a6a4a !important; }
+  /* 30점: 골드 쿠폰 */
+  .coupon.gold { background: #fff1c2; border-color: #b7791f; }
+  .coupon.gold::before, .coupon.gold::after { border-color: #b7791f; }
+  .coupon.gold .coupon-title { color: #9a5b00; }
+  .coupon.gold p { color: #5c4210; }
+  .coupon.gold .coupon-note { color: #a08550; }
+  /* 40점: 다이아 쿠폰 */
+  .coupon.diamond { background: linear-gradient(135deg, #efe4ff, #dff3ff); border-color: #6b3fb8; }
+  .coupon.diamond::before, .coupon.diamond::after { border-color: #6b3fb8; }
+  .coupon.diamond .coupon-title { color: #5a2ca8; }
+  .coupon.diamond p { color: #3e2a66; }
+  .coupon.diamond .coupon-note { color: #8a78b0; }
+  .coupon.diamond { box-shadow: 0 0 18px rgba(140, 90, 230, .45); }
   @keyframes couponIn { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
   .toast {
     position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%);
@@ -206,7 +220,16 @@
 <script>
 (() => {
   const GAME_TIME = 30;
-  const COUPON_SCORE = 20; // 쿠폰 지급 기준 점수
+  // 점수별 가상 쿠폰 (높은 점수부터). 문구는 여기서 바꾸면 돼요.
+  const COUPONS = [
+    { min: 40, tier: 'diamond', icon: '👑', name: '자유 시간 15분 추가 쿠폰',
+      lines: ['전설의 착이 마스터에게 주어지는 최고의 보상!', '쿠폰을 사용해 자유 시간 15분을 즐겨보세요.'] },
+    { min: 30, tier: 'gold', icon: '🥇', name: '자유 시간 10분 추가 쿠폰',
+      lines: ['놀라운 실력을 보여준 당신에게 주어지는 특별한 보상!', '쿠폰을 사용해 자유 시간 10분을 즐겨보세요.'] },
+    { min: 20, tier: 'mint', icon: '🏆', name: '자유 시간 5분 추가 쿠폰',
+      lines: ['열심히 참여한 당신에게 주어지는 특별한 보상!', '쿠폰을 사용해 자유 시간 5분을 즐겨보세요.'] },
+  ];
+  const COUPON_SCORE = COUPONS[COUPONS.length - 1].min; // 가장 낮은 쿠폰 기준 (20점)
   const BOMB_PENALTY = 3;  // 폭탄 누르면 깎이는 점수
   const COMBO_NEED = 3;    // 이 횟수만큼 연속으로 맞히면 그때부터 2점씩
   const comboEl = document.getElementById('combo');
@@ -500,19 +523,27 @@
     const bestHtml = newBest && score > 0
       ? `<p class="best-line">🏆 최고 점수 갱신! <b>${best}점</b></p>`
       : `<p class="best-line">🏆 이 휴대폰 최고 점수: <b>${best}점</b></p>`;
-    if (score >= COUPON_SCORE) {
-      // 미션 성공: 쿠폰 화면
-      [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.15), i * 120));
+    const coupon = COUPONS.find(c => score >= c.min);
+    if (coupon) {
+      // 미션 성공: 점수 구간에 맞는 쿠폰 화면
+      const notes = coupon.tier === 'diamond' ? [523, 659, 784, 1047, 1319, 1568]
+                  : coupon.tier === 'gold'    ? [523, 659, 784, 1047, 1319]
+                  :                              [523, 659, 784, 1047];
+      notes.forEach((f, i) => setTimeout(() => beep(f, 0.15), i * 110));
       if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+      const next = COUPONS.slice().reverse().find(c => c.min > score);
+      const nextHtml = next
+        ? `<p class="next-line">${next.min - score}점 더 얻으면 ${next.icon} ${next.name}!</p>`
+        : `<p class="next-line">최고 등급 쿠폰을 받았어요! 👏</p>`;
       card.innerHTML = `
         <h2>🎉 미션 성공!</h2>
-        <p>${score}점! ${COUPON_SCORE}점 달성을 축하합니다!</p>
-        <div class="coupon">
-          <div class="coupon-title">🏆 자유 시간 5분 추가 쿠폰</div>
-          <p>열심히 참여한 당신에게 주어지는 특별한 보상!</p>
-          <p>쿠폰을 사용해 자유 시간 5분을 즐겨보세요.</p>
+        <p>${score}점! ${coupon.min}점 달성을 축하합니다!</p>
+        <div class="coupon ${coupon.tier}">
+          <div class="coupon-title">${coupon.icon} ${coupon.name}</div>
+          ${coupon.lines.map(l => `<p>${l}</p>`).join('')}
           <div class="coupon-note">※ 본 쿠폰은 수업용 가상 쿠폰입니다.</div>
         </div>
+        ${nextHtml}
         ${bestHtml}
         <button class="btn" id="startBtn">다시 하기 🔄</button>`;
       document.getElementById('startBtn').addEventListener('click', start);
@@ -526,7 +557,8 @@
       <p>최종 점수</p>
       <div class="big">${score}</div>
       ${bestHtml}
-      <p>${COUPON_SCORE}점 이상이면 쿠폰을 받을 수 있어요!</p>
+      <p>${COUPON_SCORE - score}점 더 얻으면 🏆 쿠폰을 받을 수 있어요!</p>
+      <p class="next-line">20점 · 30점 · 40점마다 더 좋은 쿠폰!</p>
       <button class="btn" id="startBtn">다시 하기 🔄</button>`;
     document.getElementById('startBtn').addEventListener('click', start);
     overlay.classList.remove('hidden');
