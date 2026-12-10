@@ -43,6 +43,10 @@
   .combo.broken { background: #6b6b78; color: #fff; }
   .combo.bump { animation: bump .25s; }
   @keyframes bump { 50% { transform: scale(1.15); } }
+  .stat.best .value { color: #b7791f; }
+  .stat.best.new { background: #ffe07a; animation: glow .6s ease-in-out infinite alternate; }
+  .stat.best.new .label::after { content: " NEW!"; color: #e0382e; }
+  @keyframes glow { to { box-shadow: 0 3px 0 #6b4423, 0 0 14px #ffd23f; } }
   .timebar { width: 100%; max-width: 420px; height: 8px; background: rgba(0,0,0,.2); border-radius: 4px; margin: 10px 0 4px; overflow: hidden; }
   .timebar div { height: 100%; width: 100%; background: #ffd23f; transition: width .1s linear; }
 
@@ -136,6 +140,8 @@
   .card h2 { margin: 0 0 8px; font-size: 26px; }
   .card p { word-break: keep-all; margin: 6px 0; font-size: 16px; color: #6b4a2a; }
   .card .big { font-size: 48px; font-weight: 900; color: #3a2a1a; margin: 4px 0; }
+  .best-line { font-weight: 700; }
+  .best-line b { color: #b7791f; font-size: 18px; }
   .coupon {
     position: relative; margin: 14px 0 4px; padding: 16px 14px 12px;
     background: #e3f4ec; border: 3px dashed #2e6b5a; border-radius: 14px;
@@ -181,6 +187,7 @@
   <div class="hud">
     <div class="stat"><div class="label">점수</div><div class="value" id="score">0</div></div>
     <div class="stat time" id="timeBox"><div class="label">남은 시간</div><div class="value" id="time">30</div></div>
+    <div class="stat best" id="bestBox"><div class="label">🏆 최고</div><div class="value" id="best">0</div></div>
   </div>
   <div class="timebar"><div id="bar"></div></div>
   <div class="combo" id="combo">3번 연속으로 맞히면 +2점!</div>
@@ -230,9 +237,17 @@
 
   let best = 0;
   try { best = parseInt(localStorage.getItem('moleBest') || '0', 10) || 0; } catch (e) {}
+  const bestEl = document.getElementById('best');
+  const bestBox = document.getElementById('bestBox');
+  // 화면 위 최고 점수 칸: 게임 중 기록을 넘으면 실시간으로 올라가고 NEW! 표시
+  function renderBest() {
+    const beating = running && score > best;
+    bestEl.textContent = beating ? score : best;
+    bestBox.classList.toggle('new', beating);
+  }
   const showBest = () => {
     const el = document.getElementById('bestLine');
-    if (el) el.textContent = best > 0 ? `최고 기록: ${best}점` : '';
+    if (el) el.textContent = best > 0 ? `🏆 이 휴대폰 최고 점수: ${best}점` : '';
   };
   showBest();
 
@@ -307,6 +322,7 @@
   }
 
   let score = 0, combo = 0, running = false, endTime = 0, spawnTimer = null, tickTimer = null;
+  renderBest();
 
   // 짧은 효과음 (Web Audio)
   let actx = null;
@@ -359,6 +375,7 @@
       if (navigator.vibrate) navigator.vibrate(25);
     }
     scoreEl.textContent = score;
+    renderBest();
     h.el.appendChild(pop);
     setTimeout(() => pop.remove(), 600);
     setTimeout(() => h.el.classList.remove('hit'), 250);
@@ -456,6 +473,7 @@
     holes.forEach(h => { clearTimeout(h.timer); h.el.classList.remove('up', 'hit'); h.up = false; });
     overlay.classList.add('hidden');
     running = true;
+    renderBest();
     stage = 0;
     endTime = Date.now() + GAME_TIME * 1000;
     tick();
@@ -478,6 +496,10 @@
       best = score;
       try { localStorage.setItem('moleBest', String(best)); } catch (e) {}
     }
+    renderBest();
+    const bestHtml = newBest && score > 0
+      ? `<p class="best-line">🏆 최고 점수 갱신! <b>${best}점</b></p>`
+      : `<p class="best-line">🏆 이 휴대폰 최고 점수: <b>${best}점</b></p>`;
     if (score >= COUPON_SCORE) {
       // 미션 성공: 쿠폰 화면
       [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.15), i * 120));
@@ -491,6 +513,7 @@
           <p>쿠폰을 사용해 자유 시간 5분을 즐겨보세요.</p>
           <div class="coupon-note">※ 본 쿠폰은 수업용 가상 쿠폰입니다.</div>
         </div>
+        ${bestHtml}
         <button class="btn" id="startBtn">다시 하기 🔄</button>`;
       document.getElementById('startBtn').addEventListener('click', start);
       overlay.classList.remove('hidden');
@@ -502,7 +525,7 @@
       <h2>${newBest && score > 0 ? '🎉 신기록!' : '시간 종료!'}</h2>
       <p>최종 점수</p>
       <div class="big">${score}</div>
-      <p>최고 기록: ${best}점</p>
+      ${bestHtml}
       <p>${COUPON_SCORE}점 이상이면 쿠폰을 받을 수 있어요!</p>
       <button class="btn" id="startBtn">다시 하기 🔄</button>`;
     document.getElementById('startBtn').addEventListener('click', start);
