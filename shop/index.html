@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="image-slot.js"></script>
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#F7F5F0;color:#1E2523;font-family:Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:#2F6B5B;text-decoration:none}a:hover{color:#1E2523}
+*{box-sizing:border-box}
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#F7F5F0">
+
+<sc-if value="{{ bannerOn }}" hint-placeholder-val="{{ true }}">
+  <div style="background:#2F6B5B;color:#fff;font-size:13px;font-weight:600">
+    <div style="max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:center;gap:16px;position:relative">
+      <span style="text-align:center">정기배송 신청 시 매회 10% 할인 · 30,000원 이상 무료배송</span>
+      <button onClick="{{ closeBanner }}" aria-label="배너 닫기" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:none;background:none;color:#fff;font-size:16px;cursor:pointer">×</button>
+    </div>
+  </div>
+</sc-if>
+
+<header style="position:sticky;top:0;z-index:20;background:rgba(247,245,240,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #E4E0D6">
+  <div style="max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+    <a href="#top" style="font-weight:800;letter-spacing:0.14em;font-size:16px;color:#1E2523;white-space:nowrap;flex-shrink:0">CHIN SHIELD</a>
+    <nav style="display:flex;gap:clamp(12px,2.2vw,26px);font-size:14px;font-weight:500;white-space:nowrap;min-width:0;overflow-x:auto">
+      <a href="#story" style="color:#4A5551">스토리</a>
+      <a href="#scenes" style="color:#4A5551">사용 장면</a>
+      <a href="#anatomy" style="color:#4A5551">구조</a>
+      <a href="#howto" style="color:#4A5551">사용법</a>
+      <a href="#making" style="color:#4A5551">메이킹</a>
+      <a href="#buy" style="color:#4A5551">구매</a>
+    </nav>
+    <button onClick="{{ openCart }}" style="white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #1E2523;background:transparent;font:600 14px Pretendard,sans-serif;color:#1E2523;cursor:pointer" style-hover="background:#1E2523;color:#F7F5F0">
+      장바구니 <span style="min-width:22px;height:22px;border-radius:999px;background:#2F6B5B;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 6px">{{ cartCount }}</span>
+    </button>
+  </div>
+</header>
+
+<section id="top" style="position:relative;overflow:hidden;background:#F2F0EA">
+  <div style="max-width:1200px;margin:0 auto;padding:72px 24px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:48px;align-items:center">
+    <div style="padding-bottom:48px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#2F6B5B;margin-bottom:24px">세안·샤워 전용 턱 보호 키트</div>
+      <h1 style="font-size:clamp(40px,6vw,72px);line-height:1.12;font-weight:800;letter-spacing:-0.03em;margin:0 0 24px;text-wrap:balance">{{ heroTitle }}</h1>
+      <p style="font-size:18px;line-height:1.7;color:#4A5551;margin:0 0 36px;max-width:440px;text-wrap:pretty">{{ heroSub }}</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a href="#buy" style="white-space:nowrap;flex-shrink:0;height:56px;padding:0 32px;border-radius:999px;background:#1E2523;color:#F7F5F0;font-weight:700;font-size:16px;display:flex;align-items:center" style-hover="background:#2F6B5B;color:#fff">지금 구매하기</a>
+        <a href="#story" style="white-space:nowrap;flex-shrink:0;height:56px;padding:0 28px;border-radius:999px;border:1px solid #C9C4B8;color:#1E2523;font-weight:600;font-size:16px;display:flex;align-items:center" style-hover="border-color:#1E2523;color:#1E2523">이야기 먼저 보기</a>
+      </div>
+    </div>
+    <div style="align-self:end;border-radius:24px 24px 0 0;overflow:hidden;aspect-ratio:1024/559">
+      <img src="assets/image3.png" alt="CHIN SHIELD 턱 전용 보호 필름" style="width:100%;height:100%;object-fit:cover;display:block">
+    </div>
+  </div>
+</section>
+
+<section id="story" style="background:#2E3B40;color:#EEF1F0">
+  <div style="max-width:1200px;margin:0 auto;padding:112px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:64px;align-items:center">
+    <div data-reveal="" style="border-radius:20px;overflow:hidden;aspect-ratio:4/3">
+      <img src="assets/image2.png" alt="욕실 거울 앞에서 턱을 만지는 사람" style="width:100%;height:100%;object-fit:cover;object-position:60% 50%;display:block">
+    </div>
+    <div data-reveal="">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#9FC9BA;margin-bottom:20px">OUR STORY</div>
+      <h2 style="font-size:clamp(32px,4vw,48px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0 0 32px">다친 턱,<br>신경 쓰이지 않아?</h2>
+      <div style="display:flex;flex-direction:column;gap:20px;font-size:17px;line-height:1.85;color:#C8D1CF;text-wrap:pretty">
+        <p style="margin:0">넘어지고, 부딪히고, 시술을 받고. 턱에 생긴 작은 상처 하나가 하루를 바꿔 놓습니다. 아침 세안 한 번, 저녁 샤워 한 번이 괜히 조심스러워지죠.</p>
+        <p style="margin:0">일반 방수 밴드는 턱 곡선에 맞지 않았고, 투명 필름은 매번 자르고 다시 붙여야 했습니다. 거울 앞에서 혼자 몇 번이고 실패하다 보면, 결국 물이 닿을까 걱정하며 대충 씻게 됩니다.</p>
+        <p style="margin:0;color:#EEF1F0">CHIN SHIELD는 그 순간에서 시작했습니다. <strong style="font-weight:700">자르지 않아도, 혼자서도, 한 번에.</strong> 턱만을 위해 처음부터 다시 설계한 보호 키트입니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scenes" style="max-width:1200px;margin:0 auto;padding:112px 24px">
+  <div data-reveal="" style="margin-bottom:48px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#2F6B5B;margin-bottom:16px">WHEN YOU NEED IT</div>
+    <h2 style="font-size:clamp(30px,4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0">물 닿기 싫은 순간마다, 한 장</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px">
+    <sc-for list="{{ scenes }}" as="sc" hint-placeholder-count="4">
+      <div data-reveal="" style="display:flex;flex-direction:column;gap:16px">
+        <div style="aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#ECE9E1">
+          <image-slot id="{{ sc.slot }}" shape="rect" placeholder="{{ sc.ph }}" src="{{ sc.src }}" credit="{{ sc.credit }}" credit-href="{{ sc.href }}"></image-slot>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:10px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#2F6B5B">{{ sc.time }}</span>
+          <h3 style="font-size:20px;font-weight:700;margin:0">{{ sc.title }}</h3>
+        </div>
+        <p style="font-size:15px;line-height:1.7;color:#4A5551;margin:0;text-wrap:pretty">{{ sc.desc }}</p>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="features" style="background:#F2F0EA;border-top:1px solid #E4E0D6;border-bottom:1px solid #E4E0D6">
+  <div style="max-width:1200px;margin:0 auto;padding:112px 24px">
+    <div data-reveal="" style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:56px">
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#2F6B5B;margin-bottom:16px">WHY CHIN SHIELD</div>
+        <h2 style="font-size:clamp(30px,4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0">기존 방수 제품과 다른 네 가지</h2>
+      </div>
+      <p style="margin:0;max-width:360px;font-size:15px;line-height:1.7;color:#6B7571">비교 대상: 일반 방수 밴드, 잘라 쓰는 투명 방수 필름</p>
+    </div>
+    <div data-reveal="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(calc(50% - 1px),max(calc(25% - 1px),calc((1000px - 100%) * 1000))),min(100%,calc((560px - 100%) * 1000))),1fr));gap:1px;background:#E4E0D6;border:1px solid #E4E0D6;border-radius:20px;overflow:hidden">
+      <sc-for list="{{ features }}" as="f" hint-placeholder-count="4">
+        <div style="background:#F7F5F0;padding:36px 28px 40px;display:flex;flex-direction:column;gap:14px;min-height:240px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#2F6B5B">{{ f.no }}</div>
+          <h3 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-0.01em">{{ f.title }}</h3>
+          <p style="font-size:15px;line-height:1.7;color:#4A5551;margin:0;text-wrap:pretty">{{ f.desc }}</p>
+          <div style="margin-top:auto;font-size:12px;color:#8A928F">{{ f.note }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="anatomy" style="max-width:1200px;margin:0 auto;padding:112px 24px">
+  <div data-reveal="" style="margin-bottom:48px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#2F6B5B;margin-bottom:16px">ANATOMY</div>
+    <h2 style="font-size:clamp(30px,4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0">한 장에 담긴 네 가지 설계</h2>
+  </div>
+  <div data-reveal="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px;align-items:center">
+    <div style="position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1024/559;background:#D7EDE3">
+      <img src="assets/image3.png" alt="제품 구조" style="width:100%;height:100%;object-fit:cover;display:block">
+      <sc-for list="{{ parts }}" as="p" hint-placeholder-count="0">
+        <button onClick="{{ p.select }}" aria-label="{{ p.title }}" style="position:absolute;left:{{ p.x }};top:{{ p.y }};transform:translate(-50%,-50%);width:34px;height:34px;border-radius:999px;border:2px solid #fff;background:{{ p.dotBg }};color:{{ p.dotFg }};font:700 14px Pretendard,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(30,37,35,0.2)">{{ p.no }}</button>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ parts }}" as="p" hint-placeholder-count="4">
+        <button onClick="{{ p.select }}" style="display:flex;gap:16px;align-items:flex-start;text-align:left;padding:18px 20px;border-radius:14px;border:{{ p.rowBorder }};background:{{ p.rowBg }};cursor:pointer;font-family:Pretendard,sans-serif;color:#1E2523">
+          <span style="flex-shrink:0;width:28px;height:28px;border-radius:999px;background:#1E2523;color:#F7F5F0;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ p.no }}</span>
+          <span style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:17px;font-weight:700">{{ p.title }}</span>
+            <span style="font-size:14px;line-height:1.65;color:#4A5551">{{ p.desc }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="howto" style="background:#D7EDE3">
+  <div style="max-width:1200px;margin:0 auto;padding:112px 24px">
+    <div data-reveal="" style="text-align:center;margin-bottom:48px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#2F6B5B;margin-bottom:16px">HOW TO USE</div>
+      <h2 style="font-size:clamp(30px,4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0">중앙선 맞추고, 좌우로 붙이면 끝</h2>
+    </div>
+    <div data-reveal="" style="background:#F7F5F0;border-radius:24px;padding:clamp(20px,3vw,40px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:40px;align-items:center">
+      <div style="position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1024/559">
+        <img src="assets/image3.png" alt="부착 단계 시연" style="width:100%;height:100%;object-fit:cover;display:block">
+        <sc-if value="{{ demoLeft }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:29.5%;top:43%;width:20.5%;height:45%;border-radius:40% 0 0 50%;background:rgba(47,107,91,0.28)"></div>
+        </sc-if>
+        <sc-if value="{{ demoRight }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:50%;top:43%;width:20.5%;height:45%;border-radius:0 40% 50% 0;background:rgba(47,107,91,0.28)"></div>
+        </sc-if>
+        <div style="position:absolute;left:calc(50% - 1.5px);top:56%;width:3px;height:31%;background:#2F6B5B;border-radius:2px;opacity:{{ demoLineOpacity }};transition:opacity .3s"></div>
+        <div style="position:absolute;left:16px;top:16px;white-space:nowrap;font:700 13px Pretendard,sans-serif;background:#1E2523;color:#F7F5F0;padding:7px 12px;border-radius:999px">{{ demoBadge }}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;gap:6px">
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+            <div style="flex:1;height:4px;border-radius:2px;background:{{ s.bar }};transition:background .3s"></div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+            <button onClick="{{ s.select }}" style="display:flex;gap:16px;align-items:flex-start;text-align:left;padding:18px 20px;border-radius:14px;border:none;background:{{ s.rowBg }};cursor:pointer;font-family:Pretendard,sans-serif;color:#1E2523">
+              <span style="flex-shrink:0;width:36px;height:36px;border-radius:999px;background:{{ s.numBg }};color:{{ s.numFg }};font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ s.no }}</span>
+              <span style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:18px;font-weight:700">{{ s.title }}</span>
+                <span style="font-size:14px;line-height:1.65;color:#4A5551">{{ s.desc }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button onClick="{{ prevStep }}" style="height:48px;padding:0 22px;border-radius:999px;border:1px solid #C9C4B8;background:none;font:600 15px Pretendard,sans-serif;color:#1E2523;cursor:pointer">이전</button>
+          <button onClick="{{ nextStep }}" style="height:48px;padding:0 26px;border-radius:999px;border:none;background:#1E2523;font:700 15px Pretendard,sans-serif;color:#F7F5F0;cursor:pointer" style-hover="background:#2F6B5B">{{ nextLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="max-width:1200px;margin:0 auto;padding:112px 24px">
+  <div data-reveal="">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#2F6B5B;margin-bottom:16px">COMPARE</div>
+    <h2 style="font-size:clamp(30px,4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0 0 40px">왜 CHIN SHIELD여야 할까요</h2>
+  </div>
+  <div data-reveal="" style="overflow-x:auto;border:1px solid #E4E0D6;border-radius:20px">
+    <div style="min-width:640px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;font-size:15px">
+      <div style="padding:20px 24px;border-bottom:1px solid #E4E0D6"></div>
+      <div style="padding:20px 24px;color:#6B7571;font-weight:600;border-bottom:1px solid #E4E0D6">일반 방수 밴드</div>
+      <div style="padding:20px 24px;color:#6B7571;font-weight:600;border-bottom:1px solid #E4E0D6">잘라 쓰는 필름</div>
+      <div style="padding:20px 24px;font-weight:800;background:#1E2523;color:#F7F5F0;border-bottom:1px solid #1E2523">CHIN SHIELD</div>
+      <sc-for list="{{ compare }}" as="c" hint-placeholder-count="4">
+        <div style="padding:20px 24px;font-weight:600;border-bottom:1px solid #E4E0D6">{{ c.label }}</div>
+        <div style="padding:20px 24px;color:#4A5551;border-bottom:1px solid #E4E0D6">{{ c.a }}</div>
+        <div style="padding:20px 24px;color:#4A5551;border-bottom:1px solid #E4E0D6">{{ c.b }}</div>
+        <div style="padding:20px 24px;font-weight:600;background:#EAF5F0;color:#1E2523;border-bottom:1px solid #D7EDE3">{{ c.c }}</div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section style="background:#F2F0EA;border-top:1px solid #E4E0D6">
+  <div style="max-width:1200px;margin:0 auto;padding:112px 24px">
+    <div data-reveal="" style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:48px">
+      <div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#2F6B5B;margin-bottom:16px">BETA TESTERS</div>
+        <h2 style="font-size:clamp(30px,4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0">먼저 써 본 사람들의 이야기</h2>
+      </div>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6B7571;border:1px solid #D6D1C5;padding:6px 10px;border-radius:6px">가상 후기 예시 · 실제 사용자 아님</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px">
+      <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="3">
+        <div data-reveal="" style="background:#F7F5F0;border:1px solid #E4E0D6;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="font-size:12px;font-weight:700;color:#2F6B5B">{{ r.tag }}</div>
+          <p style="margin:0;font-size:17px;line-height:1.7;font-weight:500;text-wrap:pretty">“{{ r.text }}”</p>
+          <div style="margin-top:auto;font-size:13px;color:#6B7571">{{ r.who }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="making" style="background:#2E3B40;color:#EEF1F0">
+  <div style="max-width:1200px;margin:0 auto;padding:112px 24px">
+    <div data-reveal="" style="margin-bottom:56px;max-width:640px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#9FC9BA;margin-bottom:16px">BEHIND THE CAMPAIGN</div>
+      <h2 style="font-size:clamp(30px,4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0 0 16px">“간편하게 착!”이 나오기까지</h2>
+      <p style="margin:0;font-size:16px;line-height:1.75;color:#C8D1CF">AI와 함께 광고 방향을 기획하고, 두 가지 안을 비교한 뒤 문구를 직접 다듬었습니다.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(calc(50% - 1px),max(calc(25% - 1px),calc((1000px - 100%) * 1000))),min(100%,calc((560px - 100%) * 1000))),1fr));gap:1px;background:#45545A;border:1px solid #45545A;border-radius:20px;overflow:hidden;margin-bottom:64px">
+      <sc-for list="{{ timeline }}" as="t" hint-placeholder-count="4">
+        <div data-reveal="" style="background:#2E3B40;padding:28px;display:flex;flex-direction:column;gap:12px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#9FC9BA">{{ t.no }}</div>
+          <h3 style="font-size:19px;font-weight:700;margin:0">{{ t.title }}</h3>
+          <p style="margin:0;font-size:14px;line-height:1.7;color:#C8D1CF">{{ t.desc }}</p>
+        </div>
+      </sc-for>
+    </div>
+    <div data-reveal="" style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
+      <sc-for list="{{ posterTabs }}" as="pt" hint-placeholder-count="2">
+        <button onClick="{{ pt.select }}" style="white-space:nowrap;height:44px;padding:0 20px;border-radius:999px;border:1px solid #6B7A80;background:{{ pt.bg }};color:{{ pt.fg }};font:700 14px Pretendard,sans-serif;cursor:pointer">{{ pt.label }}</button>
+      </sc-for>
+    </div>
+    <div data-reveal="" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px;align-items:center;margin-bottom:64px">
+      <button onClick="{{ openPoster }}" style="padding:0;border:none;background:none;cursor:zoom-in;border-radius:18px;overflow:hidden;aspect-ratio:1024/559;position:relative">
+        <img src="{{ poster.img }}" alt="{{ poster.label }} 포스터 이미지" style="width:100%;height:100%;object-fit:cover;display:block">
+        <span style="position:absolute;left:20px;bottom:20px;right:20px;text-align:left;font-size:clamp(20px,2.6vw,30px);font-weight:800;color:{{ poster.ink }};letter-spacing:-0.02em">{{ poster.copy }}</span>
+      </button>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div style="font-size:13px;font-weight:700;color:#9FC9BA">{{ poster.type }}</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:13px;color:#93A3A8">AI 첫 결과</div>
+          <div style="font-size:20px;color:#93A3A8;text-decoration:line-through">{{ poster.before }}</div>
+          <div style="font-size:13px;color:#9FC9BA;margin-top:8px">직접 고친 최종본</div>
+          <div style="font-size:26px;font-weight:800">{{ poster.copy }}</div>
+        </div>
+        <p style="margin:0;font-size:15px;line-height:1.75;color:#C8D1CF">{{ poster.why }}</p>
+        <div style="display:flex;flex-direction:column;gap:6px;padding-top:16px;border-top:1px solid #45545A;font-size:14px;line-height:1.65">
+          <span><strong style="color:#9FC9BA">강점</strong> <span style="color:#C8D1CF">{{ poster.pro }}</span></span>
+          <span><strong style="color:#E3B5A4">약점</strong> <span style="color:#C8D1CF">{{ poster.con }}</span></span>
+        </div>
+      </div>
+    </div>
+    <div data-reveal="">
+      <div style="font-size:15px;font-weight:700;margin-bottom:16px">실제 AI 작업 화면</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px">
+        <sc-for list="{{ captures }}" as="cp" hint-placeholder-count="3">
+          <button onClick="{{ cp.open }}" style="display:flex;flex-direction:column;gap:10px;padding:0;border:none;background:none;cursor:zoom-in;text-align:left;color:#EEF1F0;font-family:Pretendard,sans-serif">
+            <span style="display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff">
+              <img src="{{ cp.img }}" alt="{{ cp.label }}" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block">
+            </span>
+            <span style="font-size:14px;color:#C8D1CF">{{ cp.label }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="buy" style="background:#F2F0EA">
+  <div style="max-width:1200px;margin:0 auto;padding:112px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:56px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button onClick="{{ openMain }}" style="padding:0;border:none;cursor:zoom-in;border-radius:24px;overflow:hidden;aspect-ratio:477/559;background:#D7EDE3;position:relative">
+        <img src="{{ mainImg }}" alt="CHIN SHIELD 제품 이미지" style="width:100%;height:100%;object-fit:cover;display:block">
+        <span style="position:absolute;left:16px;bottom:16px;font-family:'IBM Plex Mono',monospace;font-size:11px;background:rgba(247,245,240,0.9);padding:6px 10px;border-radius:6px;color:#4A5551">AI 생성 이미지 · 가상 제품 콘셉트</span>
+      </button>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <sc-for list="{{ thumbs }}" as="th" hint-placeholder-count="3">
+          <button onClick="{{ th.select }}" style="padding:0;aspect-ratio:1;border-radius:14px;overflow:hidden;border:{{ th.border }};cursor:pointer;background:#D7EDE3">
+            <img src="{{ th.img }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;color:#2F6B5B">CHIN SHIELD KIT</div>
+          <div style="display:flex;gap:8px">
+            <button onClick="{{ toggleWish }}" aria-label="찜하기" style="width:40px;height:40px;border-radius:999px;border:1px solid #D6D1C5;background:{{ wishBg }};color:{{ wishFg }};font-size:17px;cursor:pointer">♥</button>
+            <button onClick="{{ share }}" style="height:40px;padding:0 14px;border-radius:999px;border:1px solid #D6D1C5;background:none;font:600 13px Pretendard,sans-serif;color:#1E2523;cursor:pointer">공유</button>
+          </div>
+        </div>
+        <h2 style="font-size:clamp(28px,3.4vw,40px);line-height:1.2;font-weight:800;letter-spacing:-0.02em;margin:0 0 12px">턱 전용 방수 보호 키트</h2>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#4A5551">세안·샤워 전용 · 턱끝부터 턱 아래까지 · 분할 이형지 · 제거 탭</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:14px;font-weight:700">구매 방식</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#E4E0D6;padding:4px;border-radius:14px">
+          <sc-for list="{{ buyModes }}" as="m" hint-placeholder-count="2">
+            <button onClick="{{ m.select }}" style="height:48px;border:none;border-radius:10px;background:{{ m.bg }};font:700 14px Pretendard,sans-serif;color:#1E2523;cursor:pointer;box-shadow:{{ m.shadow }}">{{ m.label }}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ isSub }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#4A5551">
+            <span>배송 주기</span>
+            <sc-for list="{{ cycles }}" as="cy" hint-placeholder-count="3">
+              <button onClick="{{ cy.select }}" style="height:34px;padding:0 14px;border-radius:999px;border:{{ cy.border }};background:none;font:600 13px Pretendard,sans-serif;color:#1E2523;cursor:pointer">{{ cy.label }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:14px;font-weight:700">구성 선택</div>
+        <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+          <button onClick="{{ o.select }}" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border-radius:14px;border:{{ o.border }};background:{{ o.bg }};cursor:pointer;text-align:left;font-family:Pretendard,sans-serif;color:#1E2523">
+            <span style="display:flex;flex-direction:column;gap:4px">
+              <span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700">{{ o.name }}<sc-if value="{{ o.badge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;background:#2F6B5B;color:#fff;padding:3px 8px;border-radius:999px">{{ o.badge }}</span></sc-if></span>
+              <span style="font-size:13px;color:#6B7571">{{ o.desc }}</span>
+            </span>
+            <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap">
+              <sc-if value="{{ o.was }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#8A928F;text-decoration:line-through">{{ o.was }}</span></sc-if>
+              <span style="font-size:17px;font-weight:700">{{ o.priceText }}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;border:1px solid #C9C4B8;border-radius:999px;height:52px;background:#F7F5F0">
+          <button onClick="{{ dec }}" style="width:52px;height:50px;border:none;background:none;font-size:20px;cursor:pointer;color:#1E2523">−</button>
+          <span style="min-width:32px;text-align:center;font-weight:700;font-size:16px">{{ qty }}</span>
+          <button onClick="{{ inc }}" style="width:52px;height:50px;border:none;background:none;font-size:20px;cursor:pointer;color:#1E2523">+</button>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;color:#6B7571">{{ totalLabel }}</div>
+          <div style="font-size:28px;font-weight:800;letter-spacing:-0.01em">{{ totalText }}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button onClick="{{ addToCart }}" style="height:58px;border-radius:999px;border:1px solid #1E2523;background:transparent;font:700 16px Pretendard,sans-serif;color:#1E2523;cursor:pointer" style-hover="background:#E4E0D6">장바구니 담기</button>
+        <button onClick="{{ buyNow }}" style="height:58px;border-radius:999px;border:none;background:#1E2523;font:700 16px Pretendard,sans-serif;color:#F7F5F0;cursor:pointer" style-hover="background:#2F6B5B">바로 구매</button>
+      </div>
+      <div style="font-size:13px;color:#6B7571;line-height:1.7;display:flex;flex-direction:column;gap:4px">
+        <span>· 30,000원 이상 무료배송 · 오후 2시 이전 주문 당일 출고</span>
+        <span>· 개봉 전 7일 이내 교환·반품 가능 · 정기배송은 언제든 해지 가능</span>
+        <span>· 결제: 무통장입금 (농협 356-0311-2632-63)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="max-width:1200px;margin:0 auto;padding:112px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:64px;align-items:start">
+  <div data-reveal="">
+    <h2 style="font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-0.02em;margin:0 0 28px">사용 전 꼭 확인하세요</h2>
+    <div style="display:flex;flex-direction:column;gap:0;border-top:1px solid #E4E0D6">
+      <sc-for list="{{ cautions }}" as="ca" hint-placeholder-count="5">
+        <div style="display:flex;gap:16px;padding:18px 0;border-bottom:1px solid #E4E0D6;font-size:15px;line-height:1.7">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#2F6B5B;padding-top:3px;flex-shrink:0">{{ ca.k }}</span>
+          <span style="color:#4A5551">{{ ca.v }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div data-reveal="">
+    <h2 style="font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-0.02em;margin:0 0 28px">자주 묻는 질문</h2>
+    <div style="display:flex;flex-direction:column;border-top:1px solid #E4E0D6">
+      <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="4">
+        <div style="border-bottom:1px solid #E4E0D6">
+          <button onClick="{{ q.toggle }}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;background:none;border:none;font:700 16px Pretendard,sans-serif;color:#1E2523;cursor:pointer;text-align:left">
+            <span>{{ q.q }}</span><span style="font-size:22px;font-weight:400;color:#2F6B5B">{{ q.icon }}</span>
+          </button>
+          <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}">
+            <p style="margin:0;padding:0 0 20px;font-size:15px;line-height:1.8;color:#4A5551;text-wrap:pretty">{{ q.a }}</p>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<footer style="background:#1E2523;color:#AEB7B4;padding-bottom:80px">
+  <div style="max-width:1200px;margin:0 auto;padding:56px 24px;display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="font-weight:800;letter-spacing:0.14em;color:#F7F5F0">CHIN SHIELD</div>
+      <div style="font-size:14px">자르지 않아도 간편하게 착!</div>
+    </div>
+    <div style="max-width:520px;font-size:12px;line-height:1.8">CHIN SHIELD는 가상 제품 콘셉트입니다. 방수 성능·저자극은 검증 전 개발 목표이며, 실제 제품의 성능이나 안전성이 검증된 것은 아닙니다. 제품 이미지는 AI로 생성되었고 후기는 예시입니다. 상처가 깊거나 염증이 있는 경우 전문의와 상담하세요.</div>
+  </div>
+</footer>
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:30;transform:{{ barTransform }};transition:transform .35s ease;background:rgba(247,245,240,0.96);backdrop-filter:blur(10px);border-top:1px solid #E4E0D6">
+  <div style="max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+      <img src="assets/image1.png" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0">
+      <div style="min-width:0">
+        <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">CHIN SHIELD · {{ selName }}</div>
+        <div style="font-size:13px;color:#4A5551">{{ selPrice }}</div>
+      </div>
+    </div>
+    <button onClick="{{ buyNow }}" style="flex-shrink:0;white-space:nowrap;height:48px;padding:0 28px;border-radius:999px;border:none;background:#1E2523;color:#F7F5F0;font:700 15px Pretendard,sans-serif;cursor:pointer" style-hover="background:#2F6B5B">바로 구매</button>
+  </div>
+</div>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:80;padding:14px 20px;border-radius:999px;background:#1E2523;color:#F7F5F0;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px rgba(30,37,35,0.2)">{{ toast }}</div>
+</sc-if>
+
+<sc-if value="{{ lightbox }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeLightbox }}" style="position:fixed;inset:0;z-index:70;background:rgba(20,26,24,0.88);display:flex;align-items:center;justify-content:center;padding:32px;cursor:zoom-out">
+    <img src="{{ lightbox }}" alt="" style="max-width:100%;max-height:100%;border-radius:12px;display:block">
+    <button onClick="{{ closeLightbox }}" style="position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:999px;border:none;background:#F7F5F0;font-size:20px;cursor:pointer;color:#1E2523">×</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ cartOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end">
+    <div onClick="{{ closeCart }}" style="position:absolute;inset:0;background:rgba(30,37,35,0.4)"></div>
+    <div style="position:relative;width:min(420px,100%);height:100%;background:#F7F5F0;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:24px;border-bottom:1px solid #E4E0D6">
+        <div style="font-size:20px;font-weight:800">장바구니</div>
+        <button onClick="{{ closeCart }}" style="width:40px;height:40px;border-radius:999px;border:1px solid #E4E0D6;background:none;font-size:18px;cursor:pointer;color:#1E2523">×</button>
+      </div>
+      <sc-if value="{{ ordered }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center">
+          <div style="width:56px;height:56px;border-radius:999px;background:#2F6B5B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px">✓</div>
+          <div style="font-size:22px;font-weight:800">주문이 접수되었어요</div>
+          <div style="font-size:15px;color:#4A5551;line-height:1.7">{{ orderNo }}<br>입금이 확인되면 바로 보내드릴게요.</div>
+          <div style="width:100%;margin-top:12px;padding:20px;border-radius:14px;background:#F2F0EA;border:1px solid #E4E0D6;display:flex;flex-direction:column;gap:8px;text-align:left">
+            <div style="font-size:13px;color:#6B7571">무통장입금 계좌</div>
+            <div style="font-size:18px;font-weight:800">농협 356-0311-2632-63</div>
+            <div style="font-size:13px;color:#4A5551">입금 금액 {{ paidText }} · 주문 후 24시간 이내 입금</div>
+            <button onClick="{{ copyAccount }}" style="margin-top:4px;height:44px;border-radius:999px;border:1px solid #1E2523;background:none;font:700 14px Pretendard,sans-serif;color:#1E2523;cursor:pointer">계좌번호 복사</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;color:#6B7571;font-size:15px">장바구니가 비어 있어요.</div>
+      </sc-if>
+      <sc-if value="{{ showItems }}" hint-placeholder-val="{{ false }}">
+        <div style="flex:1;overflow:auto;padding:8px 24px">
+          <sc-for list="{{ cart }}" as="it" hint-placeholder-count="1">
+            <div style="display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #E4E0D6">
+              <img src="assets/image1.png" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover">
+              <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+                <div style="font-weight:700;font-size:15px">CHIN SHIELD · {{ it.name }}</div>
+                <div style="font-size:13px;color:#6B7571">{{ it.modeText }} · 수량 {{ it.qty }}개</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                <div style="font-weight:700">{{ it.lineText }}</div>
+                <button onClick="{{ it.remove }}" style="border:none;background:none;font-size:12px;color:#6B7571;cursor:pointer;text-decoration:underline;padding:0">삭제</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:24px;border-top:1px solid #E4E0D6;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:#4A5551"><span>배송비</span><span>{{ shipText }}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:#4A5551"><span>결제 방법</span><span>무통장입금 · 농협 356-0311-2632-63</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800"><span>결제 금액</span><span>{{ cartTotalText }}</span></div>
+          <button onClick="{{ checkout }}" style="height:56px;border-radius:999px;border:none;background:#1E2523;color:#F7F5F0;font:700 16px Pretendard,sans-serif;cursor:pointer" style-hover="background:#2F6B5B">주문하기</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;heroCopy&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;B&quot;,&quot;A&quot;],&quot;default&quot;:&quot;A&quot;,&quot;tsType&quot;:&quot;'A'|'B'&quot;,&quot;section&quot;:&quot;카피&quot;}}">
+const OPTS = [
+  { id: 's5', name: '체험 5매', desc: '처음 써 보는 분께 · 5회분', price: 9900 },
+  { id: 's10', name: '기본 10매', desc: '세안·샤워 일주일 분량', price: 16900, badge: '추천' },
+  { id: 's20', name: '든든 20매', desc: '회복 기간 내내 · 회당 최저가', price: 29900 }
+];
+const won = n => n.toLocaleString('ko-KR') + '원';
+const COPY = {
+  B: { t: ['자르지 않아도', '간편하게 착!'], s: '턱 전용 곡선형 보호 필름. 중앙선을 맞추고 좌우로 붙이면 끝 — 세안·샤워 중 물 걱정을 덜어 주는 턱 전용 키트입니다.' },
+  A: { t: ['다친 턱', '신경 쓰이지 않아?'], s: '세안·샤워 중 물 걱정을 덜어 주는 턱 전용 키트. 자르지 않고, 혼자서도 한 번에 붙여요.' }
+};
+const PARTS = [
+  { no: '1', title: '중앙 기준선', desc: '가운데 점선을 턱 중앙에 맞추면 위치가 바로 잡혀요.', x: '50%', y: '74%' },
+  { no: '2', title: '분할 이형지', desc: '좌우로 나뉜 보호지를 한쪽씩 떼어 순서대로 붙여요.', x: '62%', y: '62%' },
+  { no: '3', title: '곡면 밀착 테두리', desc: '움직임에 따른 들뜸을 줄이는 것이 목표예요. (시험 필요)', x: '32%', y: '54%' },
+  { no: '4', title: '제거 탭', desc: '떼기 쉬운 탭 구조와 저자극 소재를 검토하고 있어요. (시험 필요)', x: '71%', y: '50%' }
+];
+const STEPS = [
+  { no: '1', title: '중앙선 맞추기', desc: '필름 가운데 점선을 턱 중앙에 맞춰 위치를 잡아요.', badge: 'STEP 1 · 중앙선 맞추기' },
+  { no: '2', title: '한쪽 붙이기', desc: '한쪽 이형지를 떼고 턱 곡선을 따라 부드럽게 눌러 붙여요.', badge: 'STEP 2 · 왼쪽 부착' },
+  { no: '3', title: '반대쪽 붙이기', desc: '남은 이형지를 떼어 반대쪽도 붙이면 준비 끝.', badge: 'STEP 3 · 부착 완료' }
+];
+const POSTERS = {
+  A: { label: 'A안 · 불안 공감형', type: 'A안 · 불안 공감형', img: 'assets/image2.png', ink: '#1E2523', before: '씻을 때 턱 신경 쓰이지?', copy: '다친 턱 신경 쓰이지 않아?', why: '누구에게 하는 말인지 분명히 하려고 “다친 턱”을 넣었어요.', pro: '세안·샤워 중 상처가 젖을 수 있다는 걱정에 공감', con: '일반 방수 제품과 차별화되는 특징이 부족함' },
+  B: { label: 'B안 · 간편함 강조형 (최종 선택)', type: 'B안 · 간편함 강조형 — 최종 선택', img: 'assets/image3.png', ink: '#1E2523', before: '자르지 말고 편하게 착', copy: '자르지 않아도 간편하게 착!', why: '명령형이 부담스러워 부드럽게 바꾸고, “간편하게”로 사용법이 쉽다는 점을 강조했어요.', pro: '턱 전용 디자인과 간편한 부착 방법으로 차별점 전달', con: '사용 편의성에 집중해 감정적 공감은 상대적으로 부족함' }
+};
+const GALLERY = ['assets/image1.png', 'assets/image3.png', 'assets/image2.png'];
+class Component extends DCLogic {
+  state = { opt: 's10', qty: 1, mode: 'once', cycle: 4, cart: [], cartOpen: false, ordered: null, toast: '', faq: 0, part: 0, step: 0, poster: 'B', lightbox: null, img: 0, wish: false, banner: true, bar: false };
+  componentDidMount() {
+    this._onScroll = () => {
+      const hero = document.getElementById('top'), buy = document.getElementById('buy');
+      if (!hero || !buy) return;
+      const vh = window.innerHeight, b = buy.getBoundingClientRect();
+      const show = hero.getBoundingClientRect().bottom < 0 && !(b.top < vh && b.bottom > 0);
+      if (show !== this.state.bar) this.setState({ bar: show });
+    };
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    setTimeout(() => this.setupReveal(), 300);
+  }
+  componentWillUnmount() { window.removeEventListener('scroll', this._onScroll); this._io && this._io.disconnect(); }
+  setupReveal() {
+    if (!('IntersectionObserver' in window)) return;
+    this._io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'none'; this._io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]').forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.style.opacity = '0'; el.style.transform = 'translateY(28px)';
+      el.style.transition = 'opacity .7s ease, transform .7s ease';
+      this._io.observe(el);
+    });
+  }
+  flash(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  unit(o, mode) { return mode === 'sub' ? Math.round(o.price * 0.9 / 100) * 100 : o.price; }
+  add(open) {
+    const s = this.state, o = OPTS.find(x => x.id === s.opt), key = o.id + s.mode + (s.mode === 'sub' ? s.cycle : '');
+    const modeText = s.mode === 'sub' ? `정기배송 ${s.cycle}주` : '1회 구매';
+    this.setState(p => {
+      const ex = p.cart.find(c => c.key === key);
+      const cart = ex ? p.cart.map(c => c.key === key ? { ...c, qty: c.qty + p.qty } : c) : [...p.cart, { key, name: o.name, unit: this.unit(o, p.mode), modeText, qty: p.qty }];
+      return { cart, ordered: null, cartOpen: open };
+    });
+    if (!open) this.flash(`${o.name} ${s.qty}개를 장바구니에 담았어요`);
+  }
+  renderVals() {
+    const s = this.state;
+    const v = COPY[this.props.heroCopy === 'A' ? 'A' : 'B'];
+    const sel = OPTS.find(x => x.id === s.opt);
+    const sub = s.cart.reduce((a, c) => a + c.unit * c.qty, 0);
+    const ship = sub >= 30000 || sub === 0 ? 0 : 3000;
+    const P = POSTERS[s.poster];
+    const faqs = [
+      { q: '어떤 상처에 쓸 수 있나요?', a: '턱끝과 턱 아래의 작은 상처, 시술 후 관리 부위처럼 세안·샤워 때 물이 닿지 않았으면 하는 곳을 위해 설계했어요. 깊은 상처나 염증이 있다면 먼저 전문의와 상담해 주세요.' },
+      { q: '정말 물이 들어가지 않나요?', a: '방수 성능과 저자극 소재는 현재 시험 중인 개발 목표예요. 확인되지 않은 효과를 약속하지 않으며, 결과가 나오면 투명하게 공개할게요.' },
+      { q: '혼자서도 붙일 수 있나요?', a: '네. 중앙 기준선을 턱 가운데에 맞춘 뒤 분할 이형지를 한쪽씩 떼어 붙이면 돼요. 거울 하나면 충분해요.' },
+      { q: '정기배송은 어떻게 해지하나요?', a: '다음 결제일 이틀 전까지 마이페이지에서 언제든 건너뛰거나 해지할 수 있어요. 위약금은 없어요.' }
+    ].map((f, i) => ({ ...f, open: s.faq === i, icon: s.faq === i ? '−' : '+', toggle: () => this.setState({ faq: s.faq === i ? -1 : i }) }));
+    return {
+      bannerOn: s.banner, closeBanner: () => this.setState({ banner: false }),
+      heroTitle: [v.t[0], React.createElement('br', { key: 'br' }), v.t[1]],
+      heroSub: v.s,
+      scenes: [
+        { time: '07:30', title: '아침 세안', desc: '출근 전 바쁜 아침, 자르고 맞출 시간 없이 바로 붙이고 씻어요.', ph: '아침 세안 사진을 끌어다 놓으세요', slot: 'scene-morning', src: 'assets/image2.png', credit: '', href: '' },
+        { time: '19:00', title: '운동 후 샤워', desc: '땀 흘린 뒤 시원하게 씻고 싶을 때, 턱 상처 걱정은 잠시 내려놓아요.', ph: '운동 후 샤워 사진을 끌어다 놓으세요', slot: 'scene-gym', src: 'assets/image3.png', credit: '', href: '' },
+        { time: 'D+1', title: '시술 후 관리', desc: '턱 주변 시술 후 세안이 조심스러운 며칠 동안 함께해요.', ph: '시술 후 관리 사진을 끌어다 놓으세요', slot: 'scene-care', src: 'assets/image2.png', credit: '', href: '' },
+        { time: 'TRAVEL', title: '여행·캠핑', desc: '낯선 욕실에서도 키트 하나면 준비 끝. 파우치에 쏙 들어가요.', ph: '여행·캠핑 사진을 끌어다 놓으세요', slot: 'scene-travel', src: 'assets/image1.png', credit: '', href: '' }
+      ],
+      features: [
+        { no: '01', title: '턱 전용 형태', desc: '자르거나 맞출 필요 없이 턱끝부터 턱 아래까지 한 장으로 덮어요.', note: '' },
+        { no: '02', title: '중앙 기준선', desc: '분할 이형지로 위치를 먼저 잡고, 좌우를 순서대로 붙여요.', note: '' },
+        { no: '03', title: '곡면 밀착 테두리', desc: '말하고 웃는 움직임에도 들뜸이 덜하도록 테두리를 설계했어요.', note: '개발 목표 · 시험 진행 중' },
+        { no: '04', title: '제거 탭', desc: '떼기 쉬운 탭 구조로 마무리까지 편하게. 저자극 소재를 검토 중이에요.', note: '개발 목표 · 시험 진행 중' }
+      ],
+      parts: PARTS.map((p, i) => {
+        const on = s.part === i;
+        return { ...p, select: () => this.setState({ part: i }), dotBg: on ? '#1E2523' : '#2F6B5B', dotFg: '#fff', rowBorder: on ? '2px solid #1E2523' : '1px solid #E4E0D6', rowBg: on ? '#fff' : 'transparent' };
+      }),
+      steps: STEPS.map((st, i) => ({ ...st, select: () => this.setState({ step: i }), bar: i <= s.step ? '#2F6B5B' : '#E4E0D6', rowBg: i === s.step ? '#EAF5F0' : 'transparent', numBg: i <= s.step ? '#1E2523' : '#E4E0D6', numFg: i <= s.step ? '#F7F5F0' : '#6B7571' })),
+      demoLeft: s.step >= 1, demoRight: s.step >= 2, demoLineOpacity: s.step === 0 ? 1 : 0.35, demoBadge: STEPS[s.step].badge,
+      prevStep: () => this.setState(p => ({ step: Math.max(0, p.step - 1) })),
+      nextStep: () => this.setState(p => ({ step: p.step >= 2 ? 0 : p.step + 1 })),
+      nextLabel: s.step >= 2 ? '처음부터 다시' : '다음 단계',
+      compare: [
+        { label: '턱 곡선에 맞는 형태', a: '사각형 · 들뜸', b: '직접 재단 필요', c: '턱 전용 곡선형' },
+        { label: '준비 시간', a: '여러 장 겹쳐 붙이기', b: '자르고 맞추기 반복', c: '바로 꺼내 붙이기' },
+        { label: '혼자 부착', a: '어려움', b: '실패 잦음', c: '중앙선으로 한 번에' },
+        { label: '제거', a: '가장자리 찾기 어려움', b: '얇아서 잘 찢어짐', c: '제거 탭' }
+      ],
+      reviews: [
+        { tag: '아침 세안', text: '자를 필요가 없으니까 출근 준비 시간이 확 줄었어요. 중앙선만 맞추면 돼서 처음에도 안 헤맸어요.', who: '20대 직장인 · 체험단' },
+        { tag: '운동 후 샤워', text: '넘어져서 턱이 까졌는데, 헬스장 샤워실에서 혼자 붙이기 편했어요.', who: '30대 · 체험단' },
+        { tag: '시술 후 관리', text: '일반 밴드는 턱에서 자꾸 떠서 불편했는데, 모양이 맞으니까 신경이 덜 쓰여요.', who: '20대 대학생 · 체험단' }
+      ],
+      timeline: [
+        { no: '01', title: '광고 방향 기획', desc: 'AI에게 불안 공감형(A)과 간편함 강조형(B) 두 방향과 제목 후보를 받았어요.' },
+        { no: '02', title: '포스터 이미지 생성', desc: 'A안은 욕실 거울 앞 장면, B안은 제품 단독 컷으로. 글자·로고·얼굴은 제외했어요.' },
+        { no: '03', title: '문구 직접 수정', desc: '효능을 단정하지 않도록, 친구에게 말하듯 짧고 부드럽게 다듬었어요.' },
+        { no: '04', title: 'B안 최종 선택', desc: '제품만의 차별점과 사용법이 한눈에 보이는 B안을 골랐어요.' }
+      ],
+      posterTabs: ['A', 'B'].map(k => ({ label: POSTERS[k].label, select: () => this.setState({ poster: k }), bg: s.poster === k ? '#EEF1F0' : 'transparent', fg: s.poster === k ? '#1E2523' : '#EEF1F0' })),
+      poster: P,
+      openPoster: () => this.setState({ lightbox: P.img }),
+      captures: [
+        { img: 'assets/image4.png', label: '01 · 광고 방향 기획' },
+        { img: 'assets/image6.png', label: '02 · 이미지 생성 요청' },
+        { img: 'assets/image5.png', label: '03 · 광고 문구 수정' }
+      ].map(c => ({ ...c, open: () => this.setState({ lightbox: c.img }) })),
+      mainImg: GALLERY[s.img],
+      openMain: () => this.setState({ lightbox: GALLERY[s.img] }),
+      thumbs: GALLERY.map((img, i) => ({ img, select: () => this.setState({ img: i }), border: i === s.img ? '2px solid #1E2523' : '1px solid #E4E0D6' })),
+      toggleWish: () => { this.setState({ wish: !s.wish }); this.flash(s.wish ? '찜 목록에서 뺐어요' : '찜 목록에 담았어요'); },
+      wishBg: s.wish ? '#1E2523' : 'transparent', wishFg: s.wish ? '#F7F5F0' : '#8A928F',
+      share: () => { try { navigator.clipboard.writeText(location.href); } catch (e) {} this.flash('링크를 복사했어요'); },
+      buyModes: [{ id: 'once', label: '1회 구매' }, { id: 'sub', label: '정기배송 10% 할인' }].map(m => ({ ...m, select: () => this.setState({ mode: m.id }), bg: s.mode === m.id ? '#F7F5F0' : 'transparent', shadow: s.mode === m.id ? '0 1px 4px rgba(30,37,35,0.12)' : 'none' })),
+      isSub: s.mode === 'sub',
+      cycles: [2, 4, 6].map(w => ({ label: `${w}주마다`, select: () => this.setState({ cycle: w }), border: s.cycle === w ? '2px solid #1E2523' : '1px solid #D6D1C5' })),
+      options: OPTS.map(o => ({
+        ...o, badge: o.badge || '', priceText: won(this.unit(o, s.mode)), was: s.mode === 'sub' ? won(o.price) : '',
+        border: o.id === s.opt ? '2px solid #1E2523' : '1px solid #D6D1C5',
+        bg: o.id === s.opt ? '#F7F5F0' : 'transparent',
+        select: () => this.setState({ opt: o.id })
+      })),
+      qty: s.qty,
+      inc: () => this.setState(p => ({ qty: Math.min(99, p.qty + 1) })),
+      dec: () => this.setState(p => ({ qty: Math.max(1, p.qty - 1) })),
+      totalLabel: s.mode === 'sub' ? `회당 결제 금액 · ${s.cycle}주마다` : '총 상품 금액',
+      totalText: won(this.unit(sel, s.mode) * s.qty),
+      addToCart: () => this.add(false),
+      buyNow: () => this.add(true),
+      selName: sel.name + (s.mode === 'sub' ? ' · 정기배송' : ''),
+      selPrice: won(this.unit(sel, s.mode)),
+      barTransform: s.bar ? 'translateY(0)' : 'translateY(110%)',
+      toast: s.toast,
+      lightbox: s.lightbox || '',
+      closeLightbox: () => this.setState({ lightbox: null }),
+      cautions: [
+        { k: '01', v: '깊은 상처, 출혈·진물·염증이 있는 부위에는 사용하지 말고 전문의와 상담하세요.' },
+        { k: '02', v: '세안·샤워 전용이에요. 사용 후에는 바로 떼어 내고 장시간 붙여 두지 마세요.' },
+        { k: '03', v: '붙이기 전 피부의 물기와 유분을 가볍게 닦아 주세요.' },
+        { k: '04', v: '가려움·붉어짐이 느껴지면 즉시 사용을 멈추세요.' },
+        { k: '05', v: '직사광선을 피해 서늘한 곳에 보관하고, 개봉 후에는 지퍼를 꼭 닫아 주세요.' }
+      ],
+      faqs,
+      cartCount: s.cart.reduce((a, c) => a + c.qty, 0),
+      cartOpen: s.cartOpen,
+      openCart: () => this.setState({ cartOpen: true }),
+      closeCart: () => this.setState({ cartOpen: false, ordered: null }),
+      ordered: !!s.ordered,
+      orderNo: s.ordered ? `주문번호 ${s.ordered}` : '',
+      showEmpty: !s.ordered && s.cart.length === 0,
+      showItems: !s.ordered && s.cart.length > 0,
+      cart: s.cart.map(c => ({ ...c, lineText: won(c.unit * c.qty), remove: () => this.setState(p => ({ cart: p.cart.filter(x => x.key !== c.key) })) })),
+      shipText: ship ? won(ship) : '무료',
+      cartTotalText: won(sub + ship),
+      checkout: () => this.setState({ ordered: 'CS' + Date.now().toString().slice(-8), paid: sub + ship, cart: [] }),
+      paidText: won(s.paid || 0),
+      copyAccount: () => { try { navigator.clipboard.writeText('3560311263263'); } catch (e) {} this.flash('계좌번호를 복사했어요'); }
+    };
+  }
+}
+</script>
+</body>
+</html>
