@@ -72,6 +72,18 @@
   .mole .face-hit { display: none; }
   .hole.hit .face-normal { display: none; }
   .hole.hit .face-hit { display: inline; }
+  .mole .bomb-svg { display: none; }
+  .hole.bomb .chaki-svg { display: none; }
+  .hole.bomb .bomb-svg { display: block; }
+  .hole.bomb.hit .bomb-svg { transform: scale(1.25); opacity: .3; transition: .2s; }
+  .hole.up .spark { animation: spark .15s steps(2) infinite; transform-origin: 68px 14px; }
+  @keyframes spark { 50% { transform: scale(.6) rotate(20deg); } }
+  .pop.bad { color: #ff4d4d; text-shadow: 0 2px 0 #3a0d0d; }
+  .board.shake { animation: shake .35s; }
+  @keyframes shake {
+    20% { transform: translateX(-8px); } 40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); } 80% { transform: translateX(3px); }
+  }
   .hole.up .arms { animation: cheer .35s ease-in-out infinite alternate; }
   @keyframes cheer { from { transform: translateY(0); } to { transform: translateY(-10px); } }
 
@@ -148,7 +160,7 @@
   <div class="overlay" id="overlay">
     <div class="card" id="card">
       <h2>착이 잡기</h2>
-      <p>30초 동안 튀어나오는 착이를<br>최대한 많이 터치하세요!</p>
+      <p>30초 동안 튀어나오는 착이를<br>최대한 많이 터치하세요!<br>💣 폭탄을 누르면 3점이 깎여요!</p>
       <p id="bestLine"></p>
       <button class="btn" id="startBtn">시작</button>
     </div>
@@ -158,6 +170,7 @@
 (() => {
   const GAME_TIME = 30;
   const COUPON_SCORE = 20; // 쿠폰 지급 기준 점수
+  const BOMB_PENALTY = 3;  // 폭탄 누르면 깎이는 점수
   const board = document.getElementById('board');
   const scoreEl = document.getElementById('score');
   const timeEl = document.getElementById('time');
@@ -176,7 +189,7 @@
 
   // 착이: 둥근 그릇 모양 몸 + 번쩍 든 양손(제거 탭) + 배 가운데 점선 중앙선
   const CHAKI_SVG = `
-  <svg viewBox="30 70 380 335" xmlns="http://www.w3.org/2000/svg">
+  <svg class="chaki-svg" viewBox="30 70 380 335" xmlns="http://www.w3.org/2000/svg">
     <!-- 발 -->
     <ellipse cx="182" cy="384" rx="25" ry="14" fill="#bfe3d3" stroke="#2e6b5a" stroke-width="8"/>
     <ellipse cx="262" cy="384" rx="25" ry="14" fill="#bfe3d3" stroke="#2e6b5a" stroke-width="8"/>
@@ -218,12 +231,27 @@
     </g>
   </svg>`;
 
+  // 폭탄
+  const BOMB_SVG = `
+  <svg class="bomb-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <path d="M50 26 Q54 12 66 13" fill="none" stroke="#8a6a4a" stroke-width="4" stroke-linecap="round"/>
+    <g class="spark">
+      <path d="M68 4 L71 11 L78 12 L72 16 L74 23 L68 19 L62 23 L64 16 L58 12 L65 11 Z" fill="#ffb703"/>
+      <circle cx="68" cy="14" r="3" fill="#fff3b0"/>
+    </g>
+    <rect x="41" y="24" width="18" height="11" rx="3" fill="#5a5a66" stroke="#1b1b22" stroke-width="3"/>
+    <circle cx="50" cy="63" r="31" fill="#2d2d36" stroke="#1b1b22" stroke-width="3"/>
+    <ellipse cx="38" cy="50" rx="8" ry="5" transform="rotate(-35 38 50)" fill="#6b6b78"/>
+    <path d="M36 62 L45 66 M64 62 L55 66" stroke="#ff5a5a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M42 78 Q50 73 58 78" fill="none" stroke="#ff5a5a" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>`;
+
   // 구멍 9개 생성
   const holes = [];
   for (let i = 0; i < 9; i++) {
     const h = document.createElement('div');
     h.className = 'hole';
-    h.innerHTML = '<div class="mole">' + CHAKI_SVG + '</div>';
+    h.innerHTML = '<div class="mole">' + CHAKI_SVG + BOMB_SVG + '</div>';
     h.addEventListener('pointerdown', (e) => { e.preventDefault(); whack(i); });
     board.appendChild(h);
     holes.push({ el: h, up: false, timer: null });
@@ -233,11 +261,11 @@
 
   // 짧은 효과음 (Web Audio)
   let actx = null;
-  function beep(freq, dur) {
+  function beep(freq, dur, type = 'square') {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       const o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'square'; o.frequency.value = freq;
+      o.type = type; o.frequency.value = freq;
       g.gain.setValueAtTime(0.08, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
       o.connect(g); g.connect(actx.destination);
@@ -252,14 +280,23 @@
     clearTimeout(h.timer);
     h.el.classList.remove('up');
     h.el.classList.add('hit');
-    score++;
-    scoreEl.textContent = score;
     const pop = document.createElement('div');
-    pop.className = 'pop'; pop.textContent = '착! +1';
+    if (h.isBomb) {
+      // 폭탄: 3점 감점, 0점 아래로는 안 내려감
+      score = Math.max(0, score - BOMB_PENALTY);
+      pop.className = 'pop bad'; pop.textContent = `💥 -${BOMB_PENALTY}`;
+      beep(140, 0.3, 'sawtooth');
+      if (navigator.vibrate) navigator.vibrate(180);
+      board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+    } else {
+      score++;
+      pop.className = 'pop'; pop.textContent = '착! +1';
+      beep(880, 0.08);
+      if (navigator.vibrate) navigator.vibrate(25);
+    }
+    scoreEl.textContent = score;
     h.el.appendChild(pop);
     setTimeout(() => pop.remove(), 600);
-    beep(880, 0.08);
-    if (navigator.vibrate) navigator.vibrate(25);
     setTimeout(() => h.el.classList.remove('hit'), 250);
   }
 
@@ -269,11 +306,11 @@
   }
 
   // 10초마다 단계가 올라가며 더 빨리 나오고 더 빨리 사라짐
-  //            나와 있는 시간(ms)  다음 등장 간격(ms)  두 마리 동시 확률
+  //  stay: 나와 있는 시간(ms) / gap: 다음 등장 간격(ms) / double: 두 개 동시 확률 / bomb: 폭탄 확률
   const STAGES = [
-    { stay: 1100, gap: 800, double: 0    }, // 0~10초
-    { stay:  800, gap: 550, double: 0.2  }, // 10~20초
-    { stay:  550, gap: 350, double: 0.4  }, // 20~30초
+    { stay: 1100, gap: 800, double: 0,   bomb: 0.12 }, // 0~10초
+    { stay:  800, gap: 550, double: 0.2, bomb: 0.16 }, // 10~20초
+    { stay:  550, gap: 350, double: 0.4, bomb: 0.20 }, // 20~30초
   ];
   let stage = 0;
 
@@ -292,13 +329,15 @@
 
   function spawn() {
     if (!running) return;
-    const { stay, gap, double } = STAGES[stage];
+    const { stay, gap, double, bomb } = STAGES[stage];
 
     const free = holes.filter(h => !h.up && !h.el.classList.contains('hit'));
     const count = Math.random() < double ? 2 : 1;
     for (let k = 0; k < count && free.length; k++) {
       const idx = Math.floor(Math.random() * free.length);
       const h = free.splice(idx, 1)[0];
+      h.isBomb = Math.random() < bomb;
+      h.el.classList.toggle('bomb', h.isBomb);
       h.up = true;
       h.el.classList.add('up');
       h.timer = setTimeout(() => hide(h), stay * (0.85 + Math.random() * 0.3));
