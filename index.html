@@ -34,6 +34,15 @@
   .stat.time.low .value { color: #e0382e; animation: pulse .5s infinite alternate; }
   @keyframes pulse { to { transform: scale(1.12); } }
 
+  .combo {
+    margin-top: 6px; padding: 4px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.7); color: #3a5a4e;
+    font-size: 15px; font-weight: 800; white-space: nowrap;
+  }
+  .combo.on { background: #ff7a3d; color: #fff; box-shadow: 0 3px 0 #b84a1a; }
+  .combo.broken { background: #6b6b78; color: #fff; }
+  .combo.bump { animation: bump .25s; }
+  @keyframes bump { 50% { transform: scale(1.15); } }
   .timebar { width: 100%; max-width: 420px; height: 8px; background: rgba(0,0,0,.2); border-radius: 4px; margin: 10px 0 4px; overflow: hidden; }
   .timebar div { height: 100%; width: 100%; background: #ffd23f; transition: width .1s linear; }
 
@@ -89,7 +98,7 @@
 
   .pop {
     position: absolute; left: 50%; top: 20%; transform: translateX(-50%);
-    font-weight: 900; font-size: 22px; color: #ffd23f;
+    font-weight: 900; font-size: 22px; color: #ffd23f; white-space: nowrap;
     text-shadow: 0 2px 0 #6b4423; z-index: 3; pointer-events: none;
     animation: rise .6s ease-out forwards;
   }
@@ -154,6 +163,7 @@
     <div class="stat time" id="timeBox"><div class="label">남은 시간</div><div class="value" id="time">30</div></div>
   </div>
   <div class="timebar"><div id="bar"></div></div>
+  <div class="combo" id="combo">3번 연속으로 맞히면 +2점!</div>
 
   <div class="board" id="board"></div>
 
@@ -171,6 +181,8 @@
   const GAME_TIME = 30;
   const COUPON_SCORE = 20; // 쿠폰 지급 기준 점수
   const BOMB_PENALTY = 3;  // 폭탄 누르면 깎이는 점수
+  const COMBO_NEED = 3;    // 이 횟수만큼 연속으로 맞히면 그때부터 2점씩
+  const comboEl = document.getElementById('combo');
   const board = document.getElementById('board');
   const scoreEl = document.getElementById('score');
   const timeEl = document.getElementById('time');
@@ -257,7 +269,7 @@
     holes.push({ el: h, up: false, timer: null });
   }
 
-  let score = 0, running = false, endTime = 0, spawnTimer = null, tickTimer = null;
+  let score = 0, combo = 0, running = false, endTime = 0, spawnTimer = null, tickTimer = null;
 
   // 짧은 효과음 (Web Audio)
   let actx = null;
@@ -275,7 +287,12 @@
 
   function whack(i) {
     const h = holes[i];
-    if (!running || !h.up) return;
+    if (!running) return;
+    if (!h.up) {
+      // 빈 구멍을 누르면 콤보 초기화 (방금 맞힌 착이가 들어가는 중인 구멍은 제외)
+      if (!h.el.classList.contains('hit')) resetCombo();
+      return;
+    }
     h.up = false;
     clearTimeout(h.timer);
     h.el.classList.remove('up');
@@ -289,8 +306,11 @@
       if (navigator.vibrate) navigator.vibrate(180);
       board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
     } else {
-      score++;
-      pop.className = 'pop'; pop.textContent = '착! +1';
+      combo++;
+      const gain = combo >= COMBO_NEED ? 2 : 1;  // 3번째 연속 성공부터 2점
+      score += gain;
+      updateCombo();
+      pop.className = 'pop'; pop.textContent = `착! +${gain}`;
       beep(880, 0.08);
       if (navigator.vibrate) navigator.vibrate(25);
     }
@@ -298,6 +318,31 @@
     h.el.appendChild(pop);
     setTimeout(() => pop.remove(), 600);
     setTimeout(() => h.el.classList.remove('hit'), 250);
+  }
+
+  function updateCombo() {
+    if (combo >= COMBO_NEED) {
+      comboEl.textContent = `🔥 ${combo}콤보! 한 번에 +2점`;
+      comboEl.className = 'combo on';
+      comboEl.classList.remove('bump'); void comboEl.offsetWidth; comboEl.classList.add('bump');
+    } else if (combo > 0) {
+      comboEl.textContent = `${combo}콤보 · ${COMBO_NEED}번 연속이면 +2점`;
+      comboEl.className = 'combo';
+    } else {
+      comboEl.textContent = `${COMBO_NEED}번 연속으로 맞히면 +2점!`;
+      comboEl.className = 'combo';
+    }
+  }
+
+  function resetCombo() {
+    const had = combo >= COMBO_NEED;
+    combo = 0;
+    updateCombo();
+    if (had) {
+      comboEl.textContent = '콤보 끊김! 💨';
+      comboEl.className = 'combo broken';
+      beep(220, 0.12, 'triangle');
+    }
   }
 
   function hide(h) {
@@ -361,6 +406,8 @@
 
   function start() {
     score = 0;
+    combo = 0;
+    updateCombo();
     scoreEl.textContent = 0;
     holes.forEach(h => { clearTimeout(h.timer); h.el.classList.remove('up', 'hit'); h.up = false; });
     overlay.classList.add('hidden');
