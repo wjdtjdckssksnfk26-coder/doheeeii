@@ -191,6 +191,10 @@
     background: #ffd23f; color: #3a2a1a; border: 3px solid #6b4423; border-radius: 14px;
     padding: 12px 32px; box-shadow: 0 4px 0 #6b4423; cursor: pointer;
   }
+  .btn.home {
+    display: block; width: fit-content; margin: 10px auto 0; padding: 10px 26px;
+    background: #fff; font-size: 17px; text-decoration: none;
+  }
   .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #6b4423; }
 </style>
 </head>
@@ -230,6 +234,7 @@
       lines: ['열심히 참여한 당신에게 주어지는 특별한 보상!', '쿠폰을 사용해 자유 시간 5분을 즐겨보세요.'] },
   ];
   const COUPON_SCORE = COUPONS[COUPONS.length - 1].min; // 가장 낮은 쿠폰 기준 (20점)
+  const HOMEPAGE_URL = 'https://claude.ai/artifact/UuCDEXGmTJG3BkHY4xEKkJ'; // 결과 화면 홈페이지 버튼 주소
   const BOMB_PENALTY = 3;  // 폭탄 누르면 깎이는 점수
   const COMBO_NEED = 3;    // 이 횟수만큼 연속으로 맞히면 그때부터 2점씩
   const comboEl = document.getElementById('combo');
@@ -523,6 +528,7 @@
     const bestHtml = newBest && score > 0
       ? `<p class="best-line">🏆 최고 점수 갱신! <b>${best}점</b></p>`
       : `<p class="best-line">🏆 이 휴대폰 최고 점수: <b>${best}점</b></p>`;
+    const homeHtml = `<a class="btn home" href="${HOMEPAGE_URL}" target="_blank" rel="noopener">🏠 홈페이지 가기</a>`;
     const coupon = COUPONS.find(c => score >= c.min);
     if (coupon) {
       // 미션 성공: 점수 구간에 맞는 쿠폰 화면
@@ -545,7 +551,8 @@
         </div>
         ${nextHtml}
         ${bestHtml}
-        <button class="btn" id="startBtn">다시 하기 🔄</button>`;
+        <button class="btn" id="startBtn">다시 하기 🔄</button>
+        ${homeHtml}`;
       document.getElementById('startBtn').addEventListener('click', start);
       overlay.classList.remove('hidden');
       return;
@@ -559,7 +566,8 @@
       ${bestHtml}
       <p>${COUPON_SCORE - score}점 더 얻으면 🏆 쿠폰을 받을 수 있어요!</p>
       <p class="next-line">20점 · 30점 · 40점마다 더 좋은 쿠폰!</p>
-      <button class="btn" id="startBtn">다시 하기 🔄</button>`;
+      <button class="btn" id="startBtn">다시 하기 🔄</button>
+        ${homeHtml}`;
     document.getElementById('startBtn').addEventListener('click', start);
     overlay.classList.remove('hidden');
   }
