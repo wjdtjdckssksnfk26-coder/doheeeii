@@ -113,6 +113,19 @@
   .coupon p { word-break: keep-all; margin: 4px 0; font-size: 14px; color: #2f4a40; }
   .coupon-note { margin-top: 8px; font-size: 12px; color: #6b8a7e; }
   @keyframes couponIn { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
+  .toast {
+    position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%);
+    background: #ffd23f; color: #3a2a1a; border: 3px solid #6b4423; border-radius: 14px;
+    padding: 10px 20px; font-size: 24px; font-weight: 900; white-space: nowrap;
+    box-shadow: 0 4px 0 #6b4423; z-index: 5; pointer-events: none;
+    animation: toast 1.2s ease-out forwards;
+  }
+  @keyframes toast {
+    0% { transform: translate(-50%, -50%) scale(.5); opacity: 0; }
+    15% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    25%, 75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -70%) scale(1); opacity: 0; }
+  }
   .btn {
     margin-top: 14px; font: inherit; font-size: 20px; font-weight: 800;
     background: #ffd23f; color: #3a2a1a; border: 3px solid #6b4423; border-radius: 14px;
@@ -255,23 +268,42 @@
     h.el.classList.remove('up');
   }
 
+  // 10초마다 단계가 올라가며 더 빨리 나오고 더 빨리 사라짐
+  //            나와 있는 시간(ms)  다음 등장 간격(ms)  두 마리 동시 확률
+  const STAGES = [
+    { stay: 1100, gap: 800, double: 0    }, // 0~10초
+    { stay:  800, gap: 550, double: 0.2  }, // 10~20초
+    { stay:  550, gap: 350, double: 0.4  }, // 20~30초
+  ];
+  let stage = 0;
+
+  function currentStage() {
+    const elapsed = GAME_TIME - (endTime - Date.now()) / 1000;
+    return Math.min(Math.floor(elapsed / 10), STAGES.length - 1);
+  }
+
+  function showToast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1200);
+  }
+
   function spawn() {
     if (!running) return;
-    const elapsed = GAME_TIME - (endTime - Date.now()) / 1000;
-    const progress = Math.min(elapsed / GAME_TIME, 1); // 0 → 1, 갈수록 빨라짐
-    const stay = 1100 - progress * 550;     // 두더지가 떠 있는 시간
-    const gap  = 750 - progress * 400;      // 다음 등장까지 간격
+    const { stay, gap, double } = STAGES[stage];
 
     const free = holes.filter(h => !h.up && !h.el.classList.contains('hit'));
-    const count = progress > 0.6 && Math.random() < 0.35 ? 2 : 1;
+    const count = Math.random() < double ? 2 : 1;
     for (let k = 0; k < count && free.length; k++) {
       const idx = Math.floor(Math.random() * free.length);
       const h = free.splice(idx, 1)[0];
       h.up = true;
       h.el.classList.add('up');
-      h.timer = setTimeout(() => hide(h), stay * (0.8 + Math.random() * 0.4));
+      h.timer = setTimeout(() => hide(h), stay * (0.85 + Math.random() * 0.3));
     }
-    spawnTimer = setTimeout(spawn, gap * (0.7 + Math.random() * 0.6));
+    spawnTimer = setTimeout(spawn, gap * (0.8 + Math.random() * 0.4));
   }
 
   function tick() {
@@ -279,7 +311,13 @@
     timeEl.textContent = Math.ceil(left);
     bar.style.width = (left / GAME_TIME * 100) + '%';
     timeBox.classList.toggle('low', left <= 5 && left > 0);
-    if (left <= 0) end();
+    if (left <= 0) { end(); return; }
+    const st = currentStage();
+    if (st !== stage) {
+      stage = st;
+      showToast(`⚡ 속도 UP! ${stage + 1}단계`);
+      beep(1000, 0.1);
+    }
   }
 
   function start() {
@@ -288,6 +326,7 @@
     holes.forEach(h => { clearTimeout(h.timer); h.el.classList.remove('up', 'hit'); h.up = false; });
     overlay.classList.add('hidden');
     running = true;
+    stage = 0;
     endTime = Date.now() + GAME_TIME * 1000;
     tick();
     tickTimer = setInterval(tick, 100);
