@@ -89,6 +89,25 @@
   @keyframes spark { 50% { transform: scale(.6) rotate(20deg); } }
   .pop.bad { color: #ff4d4d; text-shadow: 0 2px 0 #3a0d0d; }
   .board.shake { animation: shake .35s; }
+  /* 착이를 맞혔을 때 구멍 흔들림 */
+  .hole.whack { animation: whack .28s ease-out; }
+  @keyframes whack {
+    0%   { transform: scale(1); }
+    20%  { transform: scale(.88) rotate(-6deg); }
+    45%  { transform: scale(1.04) rotate(5deg); }
+    70%  { transform: scale(.98) rotate(-3deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .board.nudge { animation: nudge .18s; }
+  @keyframes nudge { 50% { transform: translateY(4px); } }
+  .mute {
+    position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: 10px; z-index: 20;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #fff8e8; border: 3px solid #6b4423; box-shadow: 0 3px 0 #6b4423;
+    font-size: 19px; line-height: 1; padding: 0; cursor: pointer;
+  }
+  .mute:active { transform: translateY(2px); box-shadow: 0 1px 0 #6b4423; }
+  .mute.off { background: #ddd6cc; }
   @keyframes shake {
     20% { transform: translateX(-8px); } 40% { transform: translateX(7px); }
     60% { transform: translateX(-5px); } 80% { transform: translateX(3px); }
@@ -156,6 +175,7 @@
 </style>
 </head>
 <body>
+  <button class="mute" id="muteBtn" type="button" aria-label="소리 끄기">🔊</button>
   <h1>🔨 착이 잡기</h1>
 
   <div class="hud">
@@ -190,6 +210,23 @@
   const bar = document.getElementById('bar');
   const overlay = document.getElementById('overlay');
   const card = document.getElementById('card');
+
+  // 소리 켜기/끄기 (브라우저에 기억)
+  let muted = false;
+  try { muted = localStorage.getItem('chakiMute') === '1'; } catch (e) {}
+  const muteBtn = document.getElementById('muteBtn');
+  function renderMute() {
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.classList.toggle('off', muted);
+    muteBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  }
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    try { localStorage.setItem('chakiMute', muted ? '1' : '0'); } catch (e) {}
+    renderMute();
+    if (!muted) beep(660, 0.08, 'triangle');
+  });
+  renderMute();
 
   let best = 0;
   try { best = parseInt(localStorage.getItem('moleBest') || '0', 10) || 0; } catch (e) {}
@@ -274,6 +311,7 @@
   // 짧은 효과음 (Web Audio)
   let actx = null;
   function beep(freq, dur, type = 'square') {
+    if (muted) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       const o = actx.createOscillator(), g = actx.createGain();
@@ -311,7 +349,13 @@
       score += gain;
       updateCombo();
       pop.className = 'pop'; pop.textContent = `착! +${gain}`;
-      beep(880, 0.08);
+      // 맞힘 효과음: 통통 튀는 두 음, 콤보 중엔 더 높게
+      const base = gain === 2 ? 880 : 660;
+      beep(base, 0.06, 'triangle');
+      setTimeout(() => beep(base * 1.5, 0.09, 'triangle'), 55);
+      // 흔들림
+      h.el.classList.remove('whack'); void h.el.offsetWidth; h.el.classList.add('whack');
+      board.classList.remove('nudge'); void board.offsetWidth; board.classList.add('nudge');
       if (navigator.vibrate) navigator.vibrate(25);
     }
     scoreEl.textContent = score;
